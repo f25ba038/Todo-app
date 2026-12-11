@@ -2,8 +2,9 @@
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
 
-let tasks = [];
-let nextId = 1;
+let tasks = loadTasks();
+let nextId = tasks.reduce((maxId, task) => Math.max(maxId, task.id), 0) + 1;
+let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
@@ -43,6 +44,15 @@ form.addEventListener('submit', (event) => {
   render();
 });
 
+function loadTasks() {
+  try {
+    const savedTasks = JSON.parse(localStorage.getItem('tasks'));
+    return Array.isArray(savedTasks) ? savedTasks : [];
+  } catch {
+    return [];
+  }
+}
+
 function render() {
   list.innerHTML = '';
 
@@ -79,6 +89,12 @@ function render() {
 
   const doneCount = tasks.filter((t) => t.done).length;
   count.textContent = `タスク：${tasks.length}件 ／ 完了：${doneCount}件`;
+
+  try {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  } catch {
+    // 保存できない場合も、開いている間はタスクを操作できます。
+  }
 }
 
 render();
