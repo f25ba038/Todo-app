@@ -9,6 +9,28 @@ const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const searchInput = document.getElementById('search-input');
+
+let keyword = '';
+
+searchInput.addEventListener('input', () => {
+  keyword = searchInput.value.trim();
+  render();
+});
+
+// 今日の日付を YYYY-MM-DD の文字列で返す（時刻の影響を避けるため）
+function getToday() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// 期限日が今日より前で、未完了なら期限切れ
+function isOverdue(task) {
+  return !task.done && Boolean(task.dueDate) && task.dueDate < getToday();
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -24,9 +46,12 @@ form.addEventListener('submit', (event) => {
 function render() {
   list.innerHTML = '';
 
-  tasks.forEach((task) => {
+  const visibleTasks = tasks.filter((task) => task.title.includes(keyword));
+
+  visibleTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
+    if (isOverdue(task)) li.classList.add('overdue');
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
