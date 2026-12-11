@@ -104,8 +104,26 @@ h1 {
   color: #999;
 }
 
+.task-list li.overdue {
+  background: #fee2e2;
+}
+
+.task-list li.overdue .task-text {
+  color: #dc2626;
+  font-weight: bold;
+}
+
 .task-text {
   flex: 1;
+}
+
+.search-input {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
 
 .delete-button {
