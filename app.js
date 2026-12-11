@@ -4,11 +4,20 @@
 
 let tasks = loadTasks();
 let nextId = tasks.reduce((maxId, task) => Math.max(maxId, task.id), 0) + 1;
+let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const filterButtons = document.querySelectorAll('.filter-button');
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+  });
+});
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -33,7 +42,18 @@ function loadTasks() {
 function render() {
   list.innerHTML = '';
 
-  tasks.forEach((task) => {
+  // 選ばれているフィルタのボタンにだけ active クラスを付ける
+  filterButtons.forEach((button) => {
+    button.classList.toggle('active', button.dataset.filter === filter);
+  });
+
+  const visibleTasks = tasks.filter((task) => {
+    if (filter === 'active') return !task.done;
+    if (filter === 'done') return task.done;
+    return true;
+  });
+
+  visibleTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 

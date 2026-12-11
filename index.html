@@ -16,6 +16,12 @@
       <button type="submit">追加</button>
     </form>
 
+    <div id="filters" class="filters">
+      <button type="button" class="filter-button active" data-filter="all">すべて</button>
+      <button type="button" class="filter-button" data-filter="active">未完了</button>
+      <button type="button" class="filter-button" data-filter="done">完了済み</button>
+    </div>
+
     <p id="count" class="count">タスク：0件 ／ 完了：0件</p>
 
     <ul id="task-list" class="task-list"></ul>
