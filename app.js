@@ -5,18 +5,26 @@
 let tasks = loadTasks();
 let nextId = tasks.reduce((maxId, task) => Math.max(maxId, task.id), 0) + 1;
 let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
+let keyword = '';
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
+const dueDateInput = document.getElementById('due-date-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
 const searchInput = document.getElementById('search-input');
-
-let keyword = '';
+const filterButtons = document.querySelectorAll('.filter-button');
 
 searchInput.addEventListener('input', () => {
   keyword = searchInput.value.trim();
   render();
+});
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+  });
 });
 
 // 今日の日付を YYYY-MM-DD の文字列で返す（時刻の影響を避けるため）
@@ -33,14 +41,23 @@ function isOverdue(task) {
   return !task.done && Boolean(task.dueDate) && task.dueDate < getToday();
 }
 
+// 期限が近い順に並べる（期限なしは一番下）
+function compareByDueDate(a, b) {
+  if (!a.dueDate && !b.dueDate) return 0;
+  if (!a.dueDate) return 1;
+  if (!b.dueDate) return -1;
+  return a.dueDate.localeCompare(b.dueDate);
+}
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const title = input.value.trim();
   if (!title) return;
 
-  tasks.push({ id: nextId, title: title, done: false });
+  tasks.push({ id: nextId, title: title, done: false, dueDate: dueDateInput.value });
   nextId += 1;
   input.value = '';
+  dueDateInput.value = '';
   render();
 });
 
@@ -56,7 +73,27 @@ function loadTasks() {
 function render() {
   list.innerHTML = '';
 
-  const visibleTasks = tasks.filter((task) => task.title.includes(keyword));
+  // 選ばれているフィルタのボタンにだけ active クラスを付ける
+  filterButtons.forEach((button) => {
+    button.classList.toggle('active', button.dataset.filter === filter);
+  });
+
+  // 検索キーワードとフィルタの両方に合うタスクだけを、期限順に表示する
+  const visibleTasks = tasks
+    .filter((task) => task.title.includes(keyword))
+    .filter((task) => {
+      if (filter === 'active') return !task.done;
+      if (filter === 'done') return task.done;
+      return true;
+    })
+    .sort(compareByDueDate);
+
+  if (visibleTasks.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'empty-message';
+    empty.textContent = 'タスクはありません';
+    list.appendChild(empty);
+  }
 
   visibleTasks.forEach((task) => {
     const li = document.createElement('li');
@@ -74,6 +111,10 @@ function render() {
     const span = document.createElement('span');
     span.className = 'task-text';
     span.textContent = task.title;
+
+    const date = document.createElement('span');
+    date.className = 'task-date';
+    date.textContent = task.dueDate ? `期限：${task.dueDate}` : '期限なし';
 
     const editButton = document.createElement('button');
     editButton.className = 'edit-button';
@@ -105,7 +146,7 @@ function render() {
       render();
     });
 
-    li.append(checkbox, span, editButton, deleteButton);
+    li.append(checkbox, span, date, editButton, deleteButton);
     list.appendChild(li);
   });
 
