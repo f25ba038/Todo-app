@@ -91,6 +91,32 @@ function displayTasks() {
       date.textContent = "期限なし";
     }
 
+    // 編集ボタンを作成
+    const editButton = document.createElement("button");
+    editButton.textContent = "編集";
+    editButton.className = "edit-button";
+
+    editButton.addEventListener("click", function () {
+      while (true) {
+        const editName = prompt("新しいタスク名を入力してください", task.name);
+
+        // キャンセルされた場合は何もしない
+        if (editName === null) {
+          return;
+        }
+
+        // 空文字は無効
+        if (editName.trim() === "") {
+          alert("空文字は無効です。新しいタスク名を入力してください");
+          continue;
+        }
+
+        task.name = editName.trim();
+        displayTasks();
+        return;
+      }
+    });
+
     // 削除ボタンを作成
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "削除";
@@ -109,6 +135,7 @@ function displayTasks() {
     info.appendChild(date);
 
     li.appendChild(info);
+    li.appendChild(editButton);
     li.appendChild(deleteButton);
 
     todoList.appendChild(li);
