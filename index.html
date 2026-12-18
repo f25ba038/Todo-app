@@ -1,77 +1,37 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Todoリスト</title>
+  <title>かんたんTODOアプリ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <main class="app">
+    <h1>かんたんTODOアプリ</h1>
+    <p class="description">やることを追加して、終わったらチェックするだけのシンプルなアプリです。</p>
 
-  <div class="container">
+    <form id="add-form" class="add-form">
+      <input id="task-input" type="text" placeholder="やることを入力してください" required>
+      <input id="due-date-input" class="due-date-input" type="date" aria-label="期限日">
+      <button type="submit">追加</button>
+    </form>
 
-    <h1>📝 Todoリスト</h1>
-    <p class="description">今日やることを管理しよう！</p>
+    <input id="search-input" class="search-input" type="search" placeholder="タスクを検索">
 
-    <!-- タスク追加 -->
-    <section class="input-area">
-      <h2>タスクを追加</h2>
+    <div id="filters" class="filters">
+      <button type="button" class="filter-button active" data-filter="all">すべて</button>
+      <button type="button" class="filter-button" data-filter="active">未完了</button>
+      <button type="button" class="filter-button" data-filter="done">完了済み</button>
+    </div>
 
-      <label for="taskInput">タスク名</label>
-      <input
-        type="text"
-        id="taskInput"
-        placeholder="タスクを入力してください"
-      >
+    <p id="count" class="count">タスク：0件 ／ 完了：0件</p>
 
-      <label for="dueDateInput">期限日</label>
-      <input type="date" id="dueDateInput">
+    <ul id="task-list" class="task-list"></ul>
 
-      <button id="addButton">＋ タスクを追加</button>
-    </section>
-
-    <!-- 検索 -->
-    <section class="search-area">
-      <h2>タスクを検索</h2>
-      <input
-        type="text"
-        id="searchInput"
-        placeholder="タスク名を入力してください"
-      >
-    </section>
-
-    <!-- フィルタ -->
-    <section class="filter-area">
-      <h2>タスクの表示</h2>
-
-      <div class="filter-buttons">
-        <button class="filter-button active" data-filter="all">
-          すべて
-        </button>
-
-        <button class="filter-button" data-filter="incomplete">
-          未完了
-        </button>
-
-        <button class="filter-button" data-filter="completed">
-          完了済み
-        </button>
-      </div>
-    </section>
-
-    <!-- タスク一覧 -->
-    <section>
-      <h2>タスク一覧</h2>
-
-      <p id="taskCount">タスク：0件</p>
-
-      <ul id="todoList"></ul>
-    </section>
-
-  </div>
+    <p class="note">※ このアプリは授業用の出発点です。改善案は GitHub の Issue を見てください。</p>
+  </main>
 
   <script src="app.js"></script>
-
 </body>
 </html>
